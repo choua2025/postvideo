@@ -707,7 +707,7 @@
                     >
                       <Upload
                         action="//jsonplaceholder.typicode.com/posts/"
-                        :before-upload="(file) => uploadVideo(file, index)"
+                        :before-upload="(file) => uploadVideo(file, id)"
                       >
                         <v-btn
                           class="close-btn px-1"
@@ -1129,20 +1129,8 @@ export default {
       const { id, title, des, type, bkimage, image, category } =
         this.localFormUpdate
       let UpdateVideos = []
-      if (this.videonew.length > 0 && this.form.type === 504405213) {
+      if (this.videonew.length > 0 && this.form.type !== 504405213) {
         UpdateVideos = this.videonew.filter((video) => video.active === true)
-        if (UpdateVideos.length > 0) {
-          const invalidVideo = UpdateVideos.find(
-            (video) => video.video && video.imageVideo === null
-          )
-          if (invalidVideo) {
-            this.messageModal(
-              'warning',
-              `ວີດີໂອທີ່ມີ quality ${invalidVideo.quality} ບໍ່ມິຮູບວີດີໂອ`
-            )
-            return
-          }
-        }
       }
       if (!id || !title || !des || !type) {
         this.messageModal(
@@ -1217,7 +1205,7 @@ export default {
           this.newimageview.forEach((file) => {
             formData.append('previewImg', file)
           })
-          const responseView = await this.$axios.post(
+          await this.$axios.post(
             // `${this.$config.apiMainServiceUrl}/video/addMoreDetail`,
             `${this.$config.apiVideoUrl}/addMoreDetail`,
             formData,
@@ -1232,9 +1220,9 @@ export default {
         if (UpdateVideos.length > 0) {
           for (const [index, numero] of UpdateVideos.entries()) {
             const formData = new FormData()
-            formData.append('name', numero.video)
+            formData.append('name', numero.video || '')
             formData.append('oldvideoId', id)
-            formData.append('thumbnail', numero.imageVideo)
+            formData.append('thumbnail', numero.imageVideo || '')
             formData.append('oldqualityId', numero.qualityid)
             formData.append('Oldname', numero.filename)
             formData.append('Oldthumbnail', numero.thumbnail)
@@ -1244,7 +1232,7 @@ export default {
             })
             formData.append('videoData', videoData)
             try {
-              const responseView = await this.$axios.post(
+              await this.$axios.post(
                 `${this.$config.apiVideoUrl}/updatevideoqualityinfo`,
                 // `${this.$config.apiMainServiceUrl}/video/updatevideoqualityinfo`,
                 formData,
@@ -1279,7 +1267,7 @@ export default {
             })
             formData.append('videoData', videoData)
             try {
-              const responseView = await this.$axios.post(
+              await this.$axios.post(
                 // `${this.$config.apiMainServiceUrl}/video/updateVideoSeries`,
                 `${this.$config.apiVideoUrl}/updateVideoSeries`,
                 formData,
@@ -1310,7 +1298,7 @@ export default {
                 })
                 formData.append('videoData', videoData)
                 try {
-                  const responseView = await this.$axios.post(
+                  await this.$axios.post(
                     // `${this.$config.apiMainServiceUrl}/video/updateVideoSeriesQualityInfo`,
                     `${this.$config.apiVideoUrl}/updateVideoSeriesQualityInfo`,
                     formData,
